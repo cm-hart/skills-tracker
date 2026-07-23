@@ -99,20 +99,20 @@ export function HeatmapCalendar({
       <p className="sr-only">{summary}</p>
 
       <div className="overflow-x-auto">
-        <div className="inline-flex flex-col gap-1">
-          <div className="flex gap-1">
+        <div className="inline-flex flex-col gap-[4.8px]">
+          <div className="flex gap-[4.8px]">
             {monthLabels.map((label, i) => (
               <span
                 key={i}
-                className="w-3 text-xs text-text-tertiary font-body"
+                className="w-[14.4px] text-xs text-text-tertiary font-body"
               >
                 {label}
               </span>
             ))}
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-[4.8px]">
             {weeks.map((week, i) => (
-              <div key={i} className="flex flex-col gap-1">
+              <div key={i} className="flex flex-col gap-[4.8px]">
                 {week.map((day, j) => (
                   <HeatmapCell
                     key={j}
@@ -132,7 +132,7 @@ export function HeatmapCalendar({
           (color) => (
             <span
               key={color}
-              className="h-3 w-3 rounded-sm"
+              className="h-[14.4px] w-[14.4px] rounded-sm"
               style={{ backgroundColor: color }}
             />
           ),

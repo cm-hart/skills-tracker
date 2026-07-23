@@ -4,6 +4,7 @@ export { Badge } from "./Badge";
 export { Input } from "./Input";
 export { Select } from "./Select";
 export { Tooltip } from "./Tooltip";
+export { Dropdown } from "./Dropdown";
 export { Skeleton } from "./Skeleton";
 export { ProgressRing } from "./ProgressRing";
 export { Sheet } from "./Sheet";

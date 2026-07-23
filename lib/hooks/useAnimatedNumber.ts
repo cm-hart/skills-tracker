@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Tweens from the previous value to `target` with an ease-out curve,
  * skipping straight to the final value under prefers-reduced-motion.
- * Shared by ProgressRing, StreakBadge, and StatCallout so the "animate on
+ * Shared by ProgressRing, StreakBadge, and AnimatedNumber so the "animate on
  * data change" differentiator behaves identically everywhere.
  */
 export function useAnimatedNumber(target: number, duration = 700): number {

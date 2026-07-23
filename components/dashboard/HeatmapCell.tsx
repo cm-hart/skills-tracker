@@ -16,7 +16,7 @@ interface HeatmapCellProps {
 
 export function HeatmapCell({ day, animationDelayMs }: HeatmapCellProps) {
   if (!day) {
-    return <div className="h-3 w-3 rounded-sm" aria-hidden="true" />;
+    return <div className="h-[14.4px] w-[14.4px] rounded-sm" aria-hidden="true" />;
   }
 
   const label =
@@ -29,7 +29,7 @@ export function HeatmapCell({ day, animationDelayMs }: HeatmapCellProps) {
       role="img"
       aria-label={label}
       title={label}
-      className="h-3 w-3 rounded-sm"
+      className="h-[14.4px] w-[14.4px] rounded-sm"
       style={{
         backgroundColor: INTENSITY_VAR[day.intensity],
         ...(animationDelayMs !== undefined && {
