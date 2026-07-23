@@ -1,11 +1,24 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { requestPasswordResetAction } from "@/lib/actions/auth";
 import { Button, Card, Input } from "@/components/ui";
 
 const initialState = { error: null, success: false };
+
+function LinkExpiredNotice() {
+  const searchParams = useSearchParams();
+  if (searchParams.get("error") !== "link-expired") return null;
+
+  return (
+    <p role="alert" className="text-sm text-error">
+      That reset link has expired or was already used. Request a new one
+      below.
+    </p>
+  );
+}
 
 export default function ResetPasswordPage() {
   const [state, formAction, pending] = useActionState(
@@ -29,6 +42,9 @@ export default function ResetPasswordPage() {
           </p>
         ) : (
           <form action={formAction} className="mt-6 flex flex-col gap-4">
+            <Suspense fallback={null}>
+              <LinkExpiredNotice />
+            </Suspense>
             <Input
               label="Email"
               name="email"

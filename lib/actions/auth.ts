@@ -56,6 +56,12 @@ export async function signInAction(
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
+    if (error.code === "email_not_confirmed") {
+      return {
+        error:
+          "Please confirm your email first — check your inbox for the confirmation link we sent when you signed up.",
+      };
+    }
     return { error: "Incorrect email or password." };
   }
 
@@ -82,7 +88,7 @@ export async function requestPasswordResetAction(
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/reset-password/update`,
+    redirectTo: `${origin}/auth/confirm?next=${encodeURIComponent("/reset-password/update")}`,
   });
 
   if (error) {
