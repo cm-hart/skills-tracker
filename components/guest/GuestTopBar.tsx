@@ -13,11 +13,14 @@ export function GuestTopBar() {
           <span className="rounded-full bg-accent-subtle px-2.5 py-1 text-xs font-medium text-accent-hover">
             Guest mode
           </span>
+          <Link href="/login" className="text-text-secondary hover:text-text-primary">
+            Log In
+          </Link>
           <Link
             href="/signup"
             className="rounded-md bg-accent px-3 py-1.5 text-bg-primary hover:bg-accent-hover"
           >
-            Sign up to save
+            Sign Up
           </Link>
         </div>
       </PageContainer>

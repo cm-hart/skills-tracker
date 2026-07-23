@@ -5,12 +5,12 @@ import { Button, Card, AnimatedNumber } from "@/components/ui";
 import { SkillFormModal } from "@/components/skills/SkillFormModal";
 import { DeleteSkillConfirm } from "@/components/skills/DeleteSkillConfirm";
 import { SessionsList } from "@/components/session/SessionsList";
-import { FeaturedSkillCard } from "./FeaturedSkillCard";
 import { SkillCard } from "./SkillCard";
-import { StatCallout } from "./StatCallout";
+import { QuickAddMenu } from "./QuickAddMenu";
 import { HeatmapCalendar } from "./HeatmapCalendar";
 import { computeSkillProgress, selectFeaturedSkill } from "@/lib/skill-progress";
 import { computeStreakFromDates, isStreakAtRisk } from "@/lib/streaks";
+import { cn } from "@/lib/cn";
 import type { PracticeSession, Skill } from "@/lib/types";
 import type { DataActions } from "@/lib/actions/types";
 
@@ -35,13 +35,50 @@ export function DashboardBento({ skills, sessions, actions }: DashboardBentoProp
     setFormOpen(true);
   }
 
+  const overallStreak = computeStreakFromDates(sessions.map((s) => s.date));
+  const overallAtRisk = isStreakAtRisk(sessions[0]?.date ?? null);
+
+  const skillsHeaderRow = (
+    <div className="flex items-center justify-between gap-4">
+      <h2 className="font-heading text-xl text-text-primary">Your skills</h2>
+      <div className="flex items-center gap-4">
+        <div className="text-right">
+          <span className="block text-xs text-text-tertiary font-body">
+            Overall streak
+          </span>
+          <span
+            className={cn(
+              "font-mono text-lg font-bold",
+              overallAtRisk ? "text-warning" : "text-text-primary",
+            )}
+          >
+            <AnimatedNumber
+              value={overallStreak.current}
+              formatter={(v) => `${Math.round(v)}d`}
+            />
+          </span>
+        </div>
+        <QuickAddMenu
+          skills={skills}
+          mostRecentSession={sessions[0]}
+          actions={actions}
+          onAddSkill={openAddSkill}
+        />
+      </div>
+    </div>
+  );
+
   if (skills.length === 0) {
     return (
-      <Card className="flex flex-col items-center gap-3 py-10 text-center">
-        <p className="text-text-secondary">
-          No skills yet — add your first one to start logging sessions.
-        </p>
-        <Button onClick={openAddSkill}>Add skill</Button>
+      <div className="flex flex-col gap-6">
+        <h1 className="font-heading text-2xl text-text-primary">Dashboard</h1>
+        {skillsHeaderRow}
+        <Card className="flex flex-col items-center gap-3 py-10 text-center">
+          <p className="text-text-secondary">
+            No skills yet — add your first one to start logging sessions.
+          </p>
+          <Button onClick={openAddSkill}>Add skill</Button>
+        </Card>
         <SkillFormModal
           key="new"
           open={formOpen}
@@ -49,47 +86,38 @@ export function DashboardBento({ skills, sessions, actions }: DashboardBentoProp
           existingSkillCount={skills.length}
           createAction={actions?.createSkill}
         />
-      </Card>
+      </div>
     );
   }
 
   const featured = selectFeaturedSkill(skills, sessions);
-  const rest = skills.filter((s) => s.id !== featured?.id);
-  const overallStreak = computeStreakFromDates(sessions.map((s) => s.date));
-  const overallAtRisk = isStreakAtRisk(sessions[0]?.date ?? null);
+  const orderedSkills = featured
+    ? [featured, ...skills.filter((s) => s.id !== featured.id)]
+    : skills;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-heading text-xl text-text-primary">Your skills</h2>
-        <Button size="sm" onClick={openAddSkill}>
-          Add skill
-        </Button>
-      </div>
+      <h1 className="font-heading text-2xl text-text-primary">Dashboard</h1>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {featured && (
-          <FeaturedSkillCard
-            className="lg:col-span-2"
-            skill={featured}
-            progress={computeSkillProgress(featured, sessions)}
-            atRisk={isStreakAtRisk(lastPracticeDate(featured.id, sessions))}
-            onEdit={() => {
-              setEditingSkill(featured);
-              setFormOpen(true);
-            }}
-            onDelete={() => setDeletingSkill(featured)}
-          />
-        )}
-        <StatCallout
-          label="Overall streak"
-          value={<AnimatedNumber value={overallStreak.current} formatter={(v) => `${Math.round(v)}d`} />}
-          subLabel={
-            overallAtRisk
-              ? "At risk — practice today!"
-              : `Longest: ${overallStreak.longest}d`
-          }
-        />
+      <div className="flex flex-col gap-3">
+        {skillsHeaderRow}
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {orderedSkills.map((skill) => (
+            <li key={skill.id}>
+              <SkillCard
+                skill={skill}
+                featured={skill.id === featured?.id}
+                progress={computeSkillProgress(skill, sessions)}
+                atRisk={isStreakAtRisk(lastPracticeDate(skill.id, sessions))}
+                onEdit={() => {
+                  setEditingSkill(skill);
+                  setFormOpen(true);
+                }}
+                onDelete={() => setDeletingSkill(skill)}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
 
       <HeatmapCalendar sessions={sessions} skills={skills} />
@@ -105,30 +133,6 @@ export function DashboardBento({ skills, sessions, actions }: DashboardBentoProp
           actions={actions}
         />
       </div>
-
-      {rest.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <h2 className="font-heading text-xl text-text-primary">
-            More skills
-          </h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {rest.map((skill) => (
-              <li key={skill.id}>
-                <SkillCard
-                  skill={skill}
-                  progress={computeSkillProgress(skill, sessions)}
-                  atRisk={isStreakAtRisk(lastPracticeDate(skill.id, sessions))}
-                  onEdit={() => {
-                    setEditingSkill(skill);
-                    setFormOpen(true);
-                  }}
-                  onDelete={() => setDeletingSkill(skill)}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <SkillFormModal
         key={editingSkill?.id ?? "new"}
